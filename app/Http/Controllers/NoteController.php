@@ -15,12 +15,21 @@ class NoteController extends Controller
     public function index(Request $request)
     {
         $data = Note::query()
-                    ->whereAny([
-                        'title',
-                        'description'
-                    ], 'like', "%{$request->search}%")
-                    ->latest()
-                    ->paginate(10);
+            ->whereAny([
+                'title',
+                'description'
+            ], 'like', "%{$request->search}%")
+            ->latest()
+            ->paginate(10);
+
+        dd([
+            Note::withTotalVisitCount()->first()->visit_count_total,
+            Note::popularAllTime()->get()->toArray(),
+            Note::popularToday()->get()->toArray(),
+            Note::popularLastDays(10)->get()->toArray(),
+        ]);
+
+        // $data->visit();
 
         return view('note.index', compact('data'));
     }
@@ -50,6 +59,11 @@ class NoteController extends Controller
     public function show(Note $note)
     {
         $data = $note;
+
+        $data->visit()
+            ->customInterval(now()->addSecond()) // If user visit again in the next 1 second, it will counted as a new visit.
+            ->withIp(); // Store visitor IP address.
+
         return view('note.show', compact('data'));
     }
 
@@ -59,6 +73,11 @@ class NoteController extends Controller
     public function edit(Note $note)
     {
         $data = $note;
+
+        $data->visit()
+            ->customInterval(now()->addSecond()) // If user visit again in the next 1 second, it will counted as a new visit.
+            ->withIp(); // Store visitor IP address.
+
         return view('note.edit', compact('data'));
     }
 
