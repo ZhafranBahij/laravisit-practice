@@ -22,16 +22,21 @@ class NoteController extends Controller
             ->latest()
             ->paginate(10);
 
-        dd([
-            Note::withTotalVisitCount()->first()->visit_count_total,
-            Note::popularAllTime()->get()->toArray(),
-            Note::popularToday()->get()->toArray(),
-            Note::popularLastDays(10)->get()->toArray(),
-        ]);
+
 
         // $data->visit();
 
         return view('note.index', compact('data'));
+    }
+
+    public function visitor()
+    {
+        dd([
+            Note::withTotalVisitCount()->first()->visit_count_total,
+            Note::popularAllTime()->get(),
+            Note::popularToday()->get(),
+            Note::popularLastDays(10)->get(),
+        ]);
     }
 
     /**
