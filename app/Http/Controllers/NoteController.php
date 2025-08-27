@@ -32,10 +32,12 @@ class NoteController extends Controller
     public function visitor()
     {
         dd([
-            Note::withTotalVisitCount()->first()->visit_count_total,
-            Note::popularAllTime()->get(),
-            Note::popularToday()->get(),
-            Note::popularLastDays(10)->get(),
+            Note::withTotalVisitCount()->latest()->first()->visit_count_total,
+            Note::popularAllTime()->get()->toArray(),
+            Note::popularToday()->get()->toArray(),
+            Note::popularLastDays(10)->get()->toArray(),
+            // Note::get()->first()->visits->first()->present()->ip,
+            // Note::first()->visits->first()->present()->user,
         ]);
     }
 
@@ -67,7 +69,14 @@ class NoteController extends Controller
 
         $data->visit()
             ->customInterval(now()->addSecond()) // If user visit again in the next 1 second, it will counted as a new visit.
-            ->withIp(); // Store visitor IP address.
+            ->withIp() // Store visitor IP address.
+            ->withSession() // Store visitor session.
+            ->withUser(); // Store visitor user.
+
+        // dd([
+        //     $data->visits->first()->present()->ip,
+        //     $data->visits->first()->present()->user
+        // ]);
 
         return view('note.show', compact('data'));
     }
@@ -81,7 +90,9 @@ class NoteController extends Controller
 
         $data->visit()
             ->customInterval(now()->addSecond()) // If user visit again in the next 1 second, it will counted as a new visit.
-            ->withIp(); // Store visitor IP address.
+            ->withIp() // Store visitor IP address.
+            ->withSession() // Store visitor session.
+            ->withUser(); // Store visitor user.
 
         return view('note.edit', compact('data'));
     }
